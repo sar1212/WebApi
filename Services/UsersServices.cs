@@ -1,20 +1,20 @@
 ﻿using System.Text.Json;
-using WebApi;
+using Entity;
 using Repository;
 
 namespace Services
 {
     public class UsersServices : IUsersServices
     {
-        PasswordStrength PasswordStrength = new PasswordStrength();
+        IPasswordValidation PasswordStrength = new PasswordStrength();
         private readonly IUsersRepository userRepository;
         public UsersServices(IUsersRepository userRepository1)
         {
             userRepository = userRepository1;
         }
-        public async Task<User> GetUserByID(int id)
+        public async Task<User> GetUserById(int id)
         {
-            return await userRepository.GetUserByID(id);
+            return await userRepository.GetUserById(id);
         }
         public async Task<User> Login(LoginUser loginUser)
         {
@@ -28,9 +28,9 @@ namespace Services
             }
             return await userRepository.AddUser(user);
         }
-        public async Task<User> UpdateUser(User userToUpdate)
+        public async Task<User> UpdateUser(User userToUpdate, int id)
         {
-            return await userRepository.UpdateUser(userToUpdate);
+            return await userRepository.UpdateUser(userToUpdate, id);
         }
         //public async Task<int> RemoveUser(User userToRemove)
         //{

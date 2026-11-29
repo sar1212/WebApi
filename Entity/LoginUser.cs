@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace WebApi
-{
+namespace Entity
+    ;
     public class LoginUser
     {
         [EmailAddress]
@@ -9,4 +9,4 @@ namespace WebApi
         [Required]
         public string Password { get; set; }
     }
-}
+

@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
-using WebApi;
+using Entity;
 using Zxcvbn;
 using System.Linq;
 
@@ -14,7 +14,7 @@ namespace Repository
             _shopContext = shopContext;
         }
 
-        public async Task<User> GetUserByID(int id)
+        public async Task<User> GetUserById(int id)
         {
             return await _shopContext.Users.FindAsync(id);
         }
@@ -25,20 +25,20 @@ namespace Repository
         }
         public async Task<User> AddUser(User user)
         {
-            _shopContext.Users.AddAsync(user);
+            await _shopContext.Users.AddAsync(user);
             await _shopContext.SaveChangesAsync();
             return user;
         }
-        public async Task<User> UpdateUser(User userToUpdate)
+        public async Task<User> UpdateUser(User userToUpdate,int id)
         {
-            var userToUpdateInDb = await _shopContext.Users.FindAsync(userToUpdate.Id);
-            if (userToUpdateInDb == null)
-            {
-                return null;
-            }
-            _shopContext.Entry(userToUpdateInDb).CurrentValues.SetValues(userToUpdate);
+            _shopContext.Users.Update(userToUpdate);
             await _shopContext.SaveChangesAsync();
             return userToUpdate;
+            //User user = await _shopContext.Users.FirstOrDefaultAsync(u => u.Id == id);
+            //if (user == null) return null;
+            //_shopContext.Entry(user).CurrentValues.SetValues(userToUpdate);
+            //await _shopContext.SaveChangesAsync();
+            //return user;
         }
 
         public async Task<int> RemoveUser(int id)

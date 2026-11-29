@@ -30,8 +30,8 @@ async function login() {
         return
     }
     const user = await responseOurPost.json()
-    console.log(user)
-    sessionStorage.setItem("user", JSON.stringify(user))
+
+    localStorage.setItem("user", JSON.stringify(user))
 
     window.location.href = "UserDetails.html"
 
@@ -92,4 +92,5 @@ async function checkPass(){
     progress.style.display = "flex";
 
 }
+
 

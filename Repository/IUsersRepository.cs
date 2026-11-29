@@ -1,5 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using WebApi;
+using Entity;
 
 namespace Repository
 {
@@ -8,7 +8,7 @@ namespace Repository
        
         Task<User> AddUser(User user);
         Task<User> GetUser(LoginUser loginUser);
-        Task<User> GetUserByID(int id);
-        Task<User> UpdateUser(User userToUpdate);
+        Task<User> GetUserById(int id);
+        Task<User> UpdateUser(User userToUpdate, int id);
     }
 }

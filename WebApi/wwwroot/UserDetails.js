@@ -2,7 +2,7 @@
     const updating = document.getElementById("updating");
     updating.style.display = "flex";
 }
-const user = JSON.parse(sessionStorage.getItem("user"));
+const user = JSON.parse(localStorage.getItem("user"));
 console.log(user)
 const theName = document.querySelector("#theName")
 theName.textContent = user.firstName;
@@ -35,8 +35,7 @@ async function updateUser() {
         LastName: lastName.value,
     }
     try {
-        const requestPass = "/api/users/"+ newUserDetailes.UserId.toString();
-        const responseOurPost = await fetch(requestPass, {
+        const responseOurPost = await fetch(`/api/users/${JSON.parse(localStorage.getItem("user")).id}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
@@ -49,7 +48,7 @@ async function updateUser() {
                 message.textContent = "הסיסמה חלשה מידי!";
             else 
                 message.textContent = "אירעה שגיאה במהלך העידכון";
-            throw "Error Updating"
+            throw Error("Error Updating")
         }
         message.textContent = "העדכון בוצע בהצלחה";
     }

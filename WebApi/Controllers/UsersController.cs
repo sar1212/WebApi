@@ -1,8 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Services;
-using System.Text.Json;
-using Zxcvbn;
+using Entity;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -15,17 +14,20 @@ namespace WebApi.Controllers
     {
         private readonly IUsersServices _usersService;
         private IPasswordValidation _passwordService;
-        public UsersController(IUsersServices usersService, IPasswordValidation passwordService)
+        private readonly ILogger<UsersController> _logger;
+        public UsersController(IUsersServices usersService, IPasswordValidation passwordService, ILogger<UsersController> logger)
         {
             _usersService = usersService;
             _passwordService = passwordService;
+            _logger = logger;
+            _logger.LogInformation($"the application started to run at {DateTime.Now}.");
         }
 
         // GET api/<UsersController>/5
         [HttpGet("{id}")]
         public async Task<ActionResult<User>> Get(int id)
         {
-            User user=await _usersService.GetUserByID(id);
+            User user=await _usersService.GetUserById(id);
             if(user!=null)  return Ok(user);
             return NoContent();
         }
@@ -36,14 +38,17 @@ namespace WebApi.Controllers
         {
             User user =await _usersService.Login(loginUser);
             if (user != null)
+            {
+                _logger.LogInformation($"Login attempted with user name: {loginUser.Email}, and password: {loginUser.Password}");
                 return Ok(user);
+            }
             return NoContent();
         }
 
         [HttpPost("signup")]
-        public ActionResult<User> PostSignUp([FromBody] User user)
+        public async Task<ActionResult<User>> PostSignUp([FromBody] User user)
         {
-            var result = Zxcvbn.Core.EvaluatePassword(user.Password);
+            var result =  _passwordService.GetPasswordStrength(user.Password);
 
             Console.WriteLine($"Password score: {result.Score}");
 
@@ -51,8 +56,8 @@ namespace WebApi.Controllers
             {
                 return BadRequest("Password is too weak.");
             }
-            _usersService.SignUp(user);
-            return CreatedAtAction(nameof(Get), new { id = user.Id }, user);
+            var saved = await _usersService.SignUp(user);
+            return CreatedAtAction(nameof(Get), new { id = saved.Id }, saved);
         }
 
 
@@ -60,13 +65,15 @@ namespace WebApi.Controllers
 
         // PUT api/<UsersController>/5
         [HttpPut("{id}")]
-        public async Task<IActionResult> Put(User userToUpdate)
+        public async Task<IActionResult> Put(int id, [FromBody] User userToUpdate)
         {
+            
             if (_passwordService.GetPasswordStrength(userToUpdate.Password).Score <= 2)
                 return BadRequest("Weak password");
             try
             {
-                var result = await _usersService.UpdateUser(userToUpdate);
+                userToUpdate.Id = id;
+                var result = await _usersService.UpdateUser(userToUpdate, id);
                 if (result!=null)
                     return Ok();
             }
@@ -87,7 +94,7 @@ namespace WebApi.Controllers
         [HttpPost("CheckPassword")]
         public int PasswordCheck([FromBody] string password)
         {
-            return Zxcvbn.Core.EvaluatePassword(password).Score;
+            return _passwordService.GetPasswordStrength(password).Score;
         }
 
     }
