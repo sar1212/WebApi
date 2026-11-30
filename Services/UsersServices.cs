@@ -6,6 +6,7 @@ namespace Services
 {
     public class UsersServices : IUsersServices
     {
+        //Who creates this PasswordStrength? With DI, the service receives IPasswordValidation in its constructor
         IPasswordValidation PasswordStrength = new PasswordStrength();
         private readonly IUsersRepository userRepository;
         public UsersServices(IUsersRepository userRepository1)
