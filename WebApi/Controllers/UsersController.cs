@@ -52,6 +52,7 @@ namespace WebApi.Controllers
 
             Console.WriteLine($"Password score: {result.Score}");
 
+            //The assignment asks a weak password (score below 3) to return 400: which score should be refused here?
             if (result.Score < 2)
             {
                 return BadRequest("Password is too weak.");
@@ -92,6 +93,7 @@ namespace WebApi.Controllers
         //}
 
         [HttpPost("CheckPassword")]
+        //The assignment asks all functions to use async/await: return Task<List<Product>> and await ToListAsync()
         public int PasswordCheck([FromBody] string password)
         {
             return _passwordService.GetPasswordStrength(password).Score;

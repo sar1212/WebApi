@@ -43,6 +43,7 @@ namespace WebApi.Controllers
 
         // POST api/<ProductController>
         [HttpPost]
+        //The assignment asks all functions to use async/await: return Task<List<Product>> and await ToListAsync()
         public void Post([FromBody] string value)
         {
 
@@ -50,12 +51,14 @@ namespace WebApi.Controllers
 
         // PUT api/<ProductController>/5
         [HttpPut("{id}")]
+        //The assignment asks PUT to return Ok(): change void to IActionResult and return Ok() at the end
         public void Put(int id, [FromBody] string value)
         {
         }
 
         // DELETE api/<ProductController>/5
         [HttpDelete("{id}")]
+        //The assignment asks all functions to use async/await: return Task<List<Product>> and await ToListAsync()
         public void Delete(int id)
         {
         }
