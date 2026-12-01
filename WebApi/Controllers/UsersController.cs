@@ -2,7 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Services;
 using Entity;
-
+using AutoMapper;
+using DTOs;
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
 namespace WebApi.Controllers
@@ -15,20 +16,26 @@ namespace WebApi.Controllers
         private readonly IUsersServices _usersService;
         private IPasswordValidation _passwordService;
         private readonly ILogger<UsersController> _logger;
-        public UsersController(IUsersServices usersService, IPasswordValidation passwordService, ILogger<UsersController> logger)
+        private readonly IMapper _mapper;
+        public UsersController(IUsersServices usersService, IPasswordValidation passwordService, ILogger<UsersController> logger, IMapper mapper)
         {
             _usersService = usersService;
             _passwordService = passwordService;
             _logger = logger;
+            _mapper = mapper;
             _logger.LogInformation($"the application started to run at {DateTime.Now}.");
         }
 
         // GET api/<UsersController>/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<User>> Get(int id)
+        public async Task<ActionResult<UserDTOResponse>> Get(int id)
         {
             User user=await _usersService.GetUserById(id);
-            if(user!=null)  return Ok(user);
+            if (user != null)
+            { 
+                UserDTOResponse userDto = _mapper.Map<UserDTOResponse>(user);
+                return Ok(userDto);
+            }
             return NoContent();
         }
 

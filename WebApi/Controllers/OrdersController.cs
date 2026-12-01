@@ -1,4 +1,5 @@
-﻿using Entity;
+﻿using AutoMapper;
+using Entity;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Services;
@@ -10,10 +11,12 @@ namespace WebApi.Controllers
     public class OrdersController : Controller
     {
         private readonly IOrdersService _ordersService;
+        private readonly IMapper _mapper;
 
-        public OrdersController(IOrdersService ordersService)
+        public OrdersController(IOrdersService ordersService, IMapper mapper)
         {
             _ordersService = ordersService;
+            _mapper = mapper;
         }
 
         [HttpPost("addOrder")]

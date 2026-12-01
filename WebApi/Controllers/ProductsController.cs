@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Services;
 using Entity;
-
+using AutoMapper;
 namespace WebApi.Controllers
 {
     [Route("api/[controller]")]
@@ -11,10 +11,12 @@ namespace WebApi.Controllers
     {
         private readonly ILogger<UsersController> _logger;
         private readonly IProductsService _productsService;
-        public ProductsController(ILogger<UsersController> logger, IProductsService productsService)
+        private readonly IMapper _mapper;
+        public ProductsController(ILogger<UsersController> logger, IProductsService productsService, IMapper mapper)
         {
             _logger = logger;
             _productsService = productsService;
+            _mapper = mapper;
         }
 
 
@@ -22,6 +24,7 @@ namespace WebApi.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Product>>> Get([FromQuery]int position, [FromQuery] int skip, [FromQuery] int minPrice, [FromQuery] int maxPrice, [FromQuery] string? desc, [FromQuery] int?[] categoryIds)
         {
+
             IEnumerable<Product> products = await _productsService.getProducts(position, skip, minPrice, maxPrice, desc, categoryIds);
             if (products == null)
                 return NotFound();

@@ -10,7 +10,7 @@ public partial class Order
 {
     public int Id { get; }
 
-    public DateOnly Date { get; set; }
+    public DateTime Date { get; set; }
 
     public decimal OrderSum { get; set; }
 

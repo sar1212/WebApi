@@ -1,7 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Entity
-    ;
+namespace Entity;
     public class LoginUser
     {
         [EmailAddress]

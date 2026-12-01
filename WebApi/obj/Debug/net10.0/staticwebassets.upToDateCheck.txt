@@ -1,9 +1,9 @@
-E:\הכי חדש!\221126\WebApi\wwwroot\Home.html
-E:\הכי חדש!\221126\WebApi\wwwroot\UserDetails.html
-E:\הכי חדש!\221126\WebApi\wwwroot\Home.css
-E:\הכי חדש!\221126\WebApi\wwwroot\UserDetails.css
-E:\הכי חדש!\221126\WebApi\wwwroot\home.js
-E:\הכי חדש!\221126\WebApi\wwwroot\UserDetails.js
+C:\Users\User\Documents\לימודים\API\301126\WebApi\wwwroot\Home.html
+C:\Users\User\Documents\לימודים\API\301126\WebApi\wwwroot\UserDetails.html
+C:\Users\User\Documents\לימודים\API\301126\WebApi\wwwroot\Home.css
+C:\Users\User\Documents\לימודים\API\301126\WebApi\wwwroot\UserDetails.css
+C:\Users\User\Documents\לימודים\API\301126\WebApi\wwwroot\home.js
+C:\Users\User\Documents\לימודים\API\301126\WebApi\wwwroot\UserDetails.js
 wwwroot\Home.css
 wwwroot\Home.html
 wwwroot\UserDetails.css
