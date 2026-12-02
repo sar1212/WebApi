@@ -20,6 +20,7 @@ namespace Repository
         }
         public async Task<User> GetUser(LoginUser loginUser)
         {
+            //The assignment asks all functions to use async/await: this line makes a synchronous database call
             User user = _shopContext.Users.ToList().Find(u => u.Email == loginUser.Email && u.Password == loginUser.Password);
             return user;
         }
