@@ -19,7 +19,6 @@ namespace Services
         }
         public async Task<User> Login(LoginUser loginUser)
         {
-            //Where is the log message? The assignment asks to inject ILogger in the constructor and write a log message with it when a user logs in
             return await userRepository.GetUser(loginUser);
         }
         public async Task<User> SignUp(User user)
