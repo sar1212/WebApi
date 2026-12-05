@@ -14,8 +14,7 @@ namespace WebApi
             CreateMap<LogInUserDTO, LoginUser>().ReverseMap();
             CreateMap<Order, OrderDTOResponse>().ReverseMap();
             CreateMap<Order, OrderDTORequest>().ReverseMap();
-            CreateMap<OrderItem, OrderDTOResponse>().ForCtorParam("ProductName", opt => opt.MapFrom(src => src.Product.ProductName)).ReverseMap();
-            CreateMap<OrderItem, OrderDTORequest>().ReverseMap();
+            CreateMap<OrderItem, OrderItemDTO>().ForCtorParam("ProductName", opt => opt.MapFrom(src => src.Product.ProductName)).ReverseMap();
 
         }
     }

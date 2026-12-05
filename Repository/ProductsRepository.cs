@@ -30,7 +30,7 @@ namespace Repository
         }
         public async Task<Product?> GetProduct(int id)
         {
-            Product? product = _shopContext.Products.Where(p => p.Id == id).FirstOrDefault();
+            Product? product =await _shopContext.Products.Where(p => p.Id == id).FirstOrDefaultAsync();
             return product;
         }
     }

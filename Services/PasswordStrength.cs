@@ -6,9 +6,9 @@ namespace Services
 {
     public class PasswordStrength : IPasswordValidation
     {
-        public Result GetPasswordStrength(string password)
+        public int GetPasswordStrength(string password)
         {
-            return Zxcvbn.Core.EvaluatePassword(password);
+            return Zxcvbn.Core.EvaluatePassword(password).Score;
         }
 
     }

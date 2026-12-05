@@ -18,5 +18,9 @@ namespace Services
             return await _ordersRepository.AddOrder(order);
 
         }
+        public async Task<Order> GetOrderById(int id)
+        {
+            return await _ordersRepository.GetOrderById(id);
+        }
     }
 }

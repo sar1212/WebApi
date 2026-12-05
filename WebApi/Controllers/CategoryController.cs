@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
+using DTOs;
 using Entity;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using NLog;
 using Services;
 namespace WebApi.Controllers
 {
@@ -28,10 +30,13 @@ namespace WebApi.Controllers
         }
         // GET api/<UsersController>/5
         [HttpGet("")]
-        public async Task<ActionResult<IEnumerable<Category>>> GetAll()
+        public async Task<ActionResult<IEnumerable<CategoryDTO>>> GetAll()
         {
-            var categories = await _categoryService.GetAllCategories();
-            return Ok(categories);
+            IEnumerable<Category> categories = await _categoryService.GetAllCategories();
+            if (categories == null)
+                return NoContent();
+            IEnumerable<CategoryDTO> categoriesDTO = _mapper.Map<IEnumerable<Category>, IEnumerable<CategoryDTO>>(categories);
+            return Ok(categoriesDTO);
         }
 
     }

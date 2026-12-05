@@ -44,7 +44,7 @@ async function updateUser() {
         });
        
         if (!responseOurPost.ok) {
-            if (responseOurPost.text == "weak password")
+            if (responseOurPost.text == "Weak password")
                 message.textContent = "הסיסמה חלשה מידי!";
             else 
                 message.textContent = "אירעה שגיאה במהלך העידכון";
@@ -59,11 +59,10 @@ async function updateUser() {
 
 async function checkPass() {
 
-
     const pass = document.querySelector("#newPassword").value;
     if (pass == "") return;
     const progress = document.querySelector("#progress");
-    const response = await fetch("/api/users/CheckPassword", {
+    const response = await fetch("/api/Password", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"

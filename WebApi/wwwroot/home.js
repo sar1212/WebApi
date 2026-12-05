@@ -62,7 +62,7 @@ async function signUp() {
         body: JSON.stringify(newUserDetailes)
     });
     if (!responseOurPost.ok) {
-        if (responseOurPost.text == "the password is weak!")
+        if (responseOurPost.text == "Weak password")
             er2.textContent = "הסיסמה חלשה מידי!";
         else {
             er2.textContent = "אירעה שגיאה במהלך הרישום";
@@ -80,7 +80,7 @@ async function checkPass(){
     const pass = document.querySelector("#newPassword").value;
     if (pass=="") return;
     const progress = document.querySelector("#progress");
-    const response = await fetch("/api/users/CheckPassword" , {
+    const response = await fetch("/api/Password" , {
         method: "POST",
         headers: {
             "Content-Type": "application/json"

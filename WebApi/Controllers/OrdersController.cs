@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using DTOs;
 using Entity;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -8,7 +9,7 @@ namespace WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class OrdersController : Controller
+    public class OrdersController : ControllerBase
     {
         private readonly IOrdersService _ordersService;
         private readonly IMapper _mapper;
@@ -19,12 +20,22 @@ namespace WebApi.Controllers
             _mapper = mapper;
         }
 
-        [HttpPost("addOrder")]
-        public async Task<ActionResult<Order>> PostAddOrder([FromBody] Order order)
+        [HttpGet("{id}")]
+        public async Task<ActionResult<OrderDTOResponse>> Get(int id)
         {
-            Order addedOrder = await _ordersService.AddOrder(order);
-            return Ok(addedOrder);
-        }   
+            Order order = await _ordersService.GetOrderById(id);
+            if (order == null)
+                return NoContent();
+            OrderDTOResponse orderDTO = _mapper.Map<OrderDTOResponse>(order);
+            return Ok(orderDTO);
+        }
+
+        // POST api/<OrderController>
+        [HttpPost]
+        public async Task Post([FromBody] OrderDTORequest orderDTO)
+        {
+            Order order = _mapper.Map<Order>(orderDTO);
+            await _ordersService.AddOrder(order);
+        }
     }
 }
-

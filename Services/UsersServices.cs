@@ -22,19 +22,11 @@ namespace Services
         }
         public async Task<User> SignUp(User user)
         {
-            if (PasswordStrength.GetPasswordStrength(user.Password).Score <= 2)
-            {
-                // Password is too weak.
-            }
             return await userRepository.AddUser(user);
         }
         public async Task<User> UpdateUser(User userToUpdate, int id)
         {
             return await userRepository.UpdateUser(userToUpdate, id);
         }
-        //public async Task<int> RemoveUser(User userToRemove)
-        //{
-        //    return await userRepository(userToRemove.Id);
-        //}
     }
 }

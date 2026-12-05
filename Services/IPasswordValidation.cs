@@ -4,6 +4,6 @@ namespace Services
 {
     public interface IPasswordValidation
     {
-        Result GetPasswordStrength(string password);
+        int GetPasswordStrength(string password);
     }
 }

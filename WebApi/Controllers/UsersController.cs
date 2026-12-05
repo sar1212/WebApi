@@ -41,30 +41,30 @@ namespace WebApi.Controllers
 
         // POST api/<UsersController>
         [HttpPost("login")]
-        public async Task<ActionResult<User>> PostLogin([FromBody] LoginUser loginUser)
+        public async Task<ActionResult<UserDTOResponse>> PostLogin([FromBody] LogInUserDTO loginUserDTO)
         {
+            LoginUser loginUser = _mapper.Map<LoginUser>(loginUserDTO);
             User user =await _usersService.Login(loginUser);
             if (user != null)
             {
                 _logger.LogInformation($"Login attempted with user name: {loginUser.Email}, and password: {loginUser.Password}");
-                return Ok(user);
+                UserDTOResponse userDTO = _mapper.Map<UserDTOResponse>(user);
+                return Ok(userDTO);
             }
             return NoContent();
         }
 
         [HttpPost("signup")]
-        public async Task<ActionResult<User>> PostSignUp([FromBody] User user)
+        public async Task<ActionResult<UserDTOResponse>> PostSignUp([FromBody] UserDTORequest userDTO)
         {
-            var result =  _passwordService.GetPasswordStrength(user.Password);
-
-            Console.WriteLine($"Password score: {result.Score}");
-
-            if (result.Score < 2)
-            {
-                return BadRequest("Password is too weak.");
-            }
-            var saved = await _usersService.SignUp(user);
-            return CreatedAtAction(nameof(Get), new { id = saved.Id }, saved);
+            User user = _mapper.Map<User>(userDTO);
+            if(_passwordService.GetPasswordStrength(user.Password) <= 2)
+                return BadRequest("Weak password");
+            user = await _usersService.SignUp(user);
+            if (user == null)
+                return BadRequest();
+            UserDTOResponse responseUser = _mapper.Map<UserDTOResponse>(user);
+            return CreatedAtAction(nameof(Get), new { id = responseUser.Id }, responseUser);
         }
 
 
@@ -72,37 +72,27 @@ namespace WebApi.Controllers
 
         // PUT api/<UsersController>/5
         [HttpPut("{id}")]
-        public async Task<IActionResult> Put(int id, [FromBody] User userToUpdate)
+        public IActionResult Put(int id, [FromBody] UserDTORequest userToUpdate)
         {
             
-            if (_passwordService.GetPasswordStrength(userToUpdate.Password).Score <= 2)
+            if (_passwordService.GetPasswordStrength(userToUpdate.Password) <= 2)
                 return BadRequest("Weak password");
             try
             {
-                userToUpdate.Id = id;
-                var result = await _usersService.UpdateUser(userToUpdate, id);
+                User user = _mapper.Map<User>(userToUpdate);
+                user.Id = id;
+                var result = _usersService.UpdateUser(user, id);
                 if (result!=null)
                     return Ok();
             }
             catch (Exception e)
             {
-                Console.WriteLine(e.Message);
+                _logger.LogError(e.Message, e);
             }
             return StatusCode(500);
 
         }
 
-        // DELETE api/<UsersController>/5
-        //[HttpDelete("{id}")]
-        //public void Delete(int id)
-        //{
-        //}
-
-        [HttpPost("CheckPassword")]
-        public int PasswordCheck([FromBody] string password)
-        {
-            return _passwordService.GetPasswordStrength(password).Score;
-        }
 
     }
 }
