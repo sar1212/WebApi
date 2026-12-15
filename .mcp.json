@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "shop-db": {
+      "type": "stdio",
+      "command": "dab",
+      "args": [
+        "start",
+        "--mcp-stdio", "role:anonymous",
+        "--config", ".claude/MCPs/DAB/dab-config.json",
+        "--LogLevel", "error"
+      ]
+    }
+  }
+}

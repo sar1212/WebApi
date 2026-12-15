@@ -34,24 +34,19 @@ namespace Repository
             _shopContext.Users.Update(userToUpdate);
             await _shopContext.SaveChangesAsync();
             return userToUpdate;
-            //User user = await _shopContext.Users.FirstOrDefaultAsync(u => u.Id == id);
-            //if (user == null) return null;
-            //_shopContext.Entry(user).CurrentValues.SetValues(userToUpdate);
-            //await _shopContext.SaveChangesAsync();
-            //return user;
         }
 
-        public async Task<int> RemoveUser(int id)
-        {
-            var user = await _shopContext.Users.FindAsync(id);
-            if (user != null)
-            {
-                _shopContext.Users.Remove(user);
-                await _shopContext.SaveChangesAsync();
-                return id;
-            }
-            return -1;
-        }
+        //public async Task<int> RemoveUser(int id)
+        //{
+        //    var user = await _shopContext.Users.FindAsync(id);
+        //    if (user != null)
+        //    {
+        //        _shopContext.Users.Remove(user);
+        //        await _shopContext.SaveChangesAsync();
+        //        return id;
+        //    }
+        //    return -1;
+        //}
 
     }
 }
