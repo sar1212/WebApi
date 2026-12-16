@@ -1,13 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using NLog.Web;
-using Repositories;
 using Repository;
 using Services;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<ShopContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("Data Source=(localdb)\\MSSQLLocalDB;Initial Catalog=Shop;Integrated Security=True;Encrypt=True"
-        )),ServiceLifetime.Transient);
+    options.UseSqlServer(builder.Configuration.GetConnectionString("Shop")),
+    ServiceLifetime.Transient);
 // Add services to the container.
 
 builder.Services.AddControllers();

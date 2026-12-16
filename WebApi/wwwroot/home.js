@@ -24,7 +24,7 @@ async function login() {
         body: JSON.stringify(userDetailes)
     });
 
-    if (!responseOurPost.ok) {
+    if (responseOurPost.status === 204 || !responseOurPost.ok) {
         const er = document.querySelector("#er")
         er.textContent = "אינך משתמש רשום במערכת, אנא הירשם";
         return

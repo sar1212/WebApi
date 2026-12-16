@@ -24,9 +24,9 @@ namespace Services
         {
             return await userRepository.AddUser(user);
         }
-        public async Task<User> UpdateUser(User userToUpdate, int id)
+        public async Task<User?> UpdateUser(int id, User userToUpdate)
         {
-            return await userRepository.UpdateUser(userToUpdate, id);
+            return await userRepository.UpdateUser(id, userToUpdate);
         }
     }
 }

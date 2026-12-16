@@ -9,6 +9,6 @@ namespace Repository
         Task<User> AddUser(User user);
         Task<User> GetUser(LoginUser loginUser);
         Task<User> GetUserById(int id);
-        Task<User> UpdateUser(User userToUpdate, int id);
+        Task<User?> UpdateUser(int id, User userToUpdate);
     }
 }

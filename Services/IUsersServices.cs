@@ -8,6 +8,6 @@ namespace Services
         Task<User> Login(LoginUser loginUser);
         //Task<int> RemoveUser(User userToRemove);
         Task<User> SignUp(User user);
-        Task<User> UpdateUser(User userToUpdate, int id);
+        Task<User?> UpdateUser(int id, User userToUpdate);
     }
 }

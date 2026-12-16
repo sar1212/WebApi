@@ -44,7 +44,7 @@ async function updateUser() {
         });
        
         if (!responseOurPost.ok) {
-            if (responseOurPost.text == "Weak password")
+            if ((await responseOurPost.text()) == "Weak password")
                 message.textContent = "הסיסמה חלשה מידי!";
             else 
                 message.textContent = "אירעה שגיאה במהלך העידכון";

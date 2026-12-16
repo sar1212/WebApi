@@ -13,6 +13,8 @@ namespace WebApi.Controllers
 
     public class UsersController : ControllerBase
     {
+        private const int MaxWeakPasswordScore = 2;
+
         private readonly IUsersServices _usersService;
         private IPasswordValidation _passwordService;
         private readonly ILogger<UsersController> _logger;
@@ -58,7 +60,7 @@ namespace WebApi.Controllers
         public async Task<ActionResult<UserDTOResponse>> PostSignUp([FromBody] UserDTORequest userDTO)
         {
             User user = _mapper.Map<User>(userDTO);
-            if(_passwordService.GetPasswordStrength(user.Password) <= 2)
+            if(_passwordService.GetPasswordStrength(user.Password) <= MaxWeakPasswordScore)
                 return BadRequest("Weak password");
             user = await _usersService.SignUp(user);
             if (user == null)
@@ -70,27 +72,20 @@ namespace WebApi.Controllers
 
 
 
-        // PUT api/<UsersController>/5
-        [HttpPut("{id}")]
-        public IActionResult Put(int id, [FromBody] UserDTORequest userToUpdate)
+        [HttpPut("{id:int}")]
+        public async Task<ActionResult<UserDTOResponse>> Put(int id, [FromBody] UserDTORequest userDTORequest)
         {
-            
-            if (_passwordService.GetPasswordStrength(userToUpdate.Password) <= 2)
+            if (_passwordService.GetPasswordStrength(userDTORequest.Password) <= MaxWeakPasswordScore)
                 return BadRequest("Weak password");
-            try
-            {
-                User user = _mapper.Map<User>(userToUpdate);
-                user.Id = id;
-                var result = _usersService.UpdateUser(user, id);
-                if (result!=null)
-                    return Ok();
-            }
-            catch (Exception e)
-            {
-                _logger.LogError(e.Message, e);
-            }
-            return StatusCode(500);
 
+            User user = _mapper.Map<User>(userDTORequest);
+            User? updatedUser = await _usersService.UpdateUser(id, user);
+            if (updatedUser == null)
+                return NotFound();
+
+            _logger.LogInformation("Updated user {UserId}", id);
+            UserDTOResponse userDTOResponse = _mapper.Map<UserDTOResponse>(updatedUser);
+            return Ok(userDTOResponse);
         }
 
 

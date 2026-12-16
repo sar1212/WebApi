@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using Repositories;
+using Repository;
 using Entity;
 
 namespace Services

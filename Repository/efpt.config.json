@@ -3,7 +3,7 @@
    "ContextClassName": "ShopContext",
    "ContextNamespace": null,
    "FilterSchemas": false,
-   "IncludeConnectionString": true,
+   "IncludeConnectionString": false,
    "IrregularWords": null,
    "MinimumProductVersion": "2.6.1845",
    "ModelNamespace": null,

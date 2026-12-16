@@ -29,11 +29,16 @@ namespace Repository
             await _shopContext.SaveChangesAsync();
             return user;
         }
-        public async Task<User> UpdateUser(User userToUpdate,int id)
+        public async Task<User?> UpdateUser(int id, User userToUpdate)
         {
-            _shopContext.Users.Update(userToUpdate);
+            User? existingUser = await _shopContext.Users.FindAsync(id);
+            if (existingUser == null)
+                return null;
+
+            userToUpdate.Id = id;
+            _shopContext.Entry(existingUser).CurrentValues.SetValues(userToUpdate);
             await _shopContext.SaveChangesAsync();
-            return userToUpdate;
+            return existingUser;
         }
 
         //public async Task<int> RemoveUser(int id)
