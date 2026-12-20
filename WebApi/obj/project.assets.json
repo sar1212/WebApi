@@ -92,6 +92,19 @@
           }
         }
       },
+      "Microsoft.AspNetCore.Http.Abstractions/2.3.15": {
+        "type": "package",
+        "compile": {
+          "lib/netstandard2.0/_._": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/_._": {
+            "related": ".xml"
+          }
+        }
+      },
       "Microsoft.Bcl.AsyncInterfaces/8.0.0": {
         "type": "package",
         "compile": {
@@ -935,6 +948,19 @@
         "lib/netstandard2.1/MailKit.xml",
         "mailkit.4.18.1.nupkg.sha512",
         "mailkit.nuspec"
+      ]
+    },
+    "Microsoft.AspNetCore.Http.Abstractions/2.3.15": {
+      "sha512": "lrax8kPO2MHdWK4PWHUc+4rohnRBjd4tF4UYe1u8AOAi4w36hmu3JGEiAwrFqh/RA1taDg5GA472/8fvcEoO6g==",
+      "type": "package",
+      "path": "microsoft.aspnetcore.http.abstractions/2.3.15",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "lib/netstandard2.0/Microsoft.AspNetCore.Http.Abstractions.dll",
+        "lib/netstandard2.0/Microsoft.AspNetCore.Http.Abstractions.xml",
+        "microsoft.aspnetcore.http.abstractions.2.3.15.nupkg.sha512",
+        "microsoft.aspnetcore.http.abstractions.nuspec"
       ]
     },
     "Microsoft.Bcl.AsyncInterfaces/8.0.0": {
@@ -2060,6 +2086,7 @@
       "AutoMapper.Extensions.Microsoft.DependencyInjection >= 12.0.1",
       "DTOs >= 1.0.0",
       "Entity >= 1.0.0",
+      "Microsoft.AspNetCore.Http.Abstractions >= 2.3.15",
       "NLog.MailKit >= 6.1.6",
       "NLog.Web.AspNetCore >= 6.3.0",
       "Services >= 1.0.0",
@@ -2132,6 +2159,10 @@
           "AutoMapper.Extensions.Microsoft.DependencyInjection": {
             "target": "Package",
             "version": "[12.0.1, )"
+          },
+          "Microsoft.AspNetCore.Http.Abstractions": {
+            "target": "Package",
+            "version": "[2.3.15, )"
           },
           "NLog.MailKit": {
             "target": "Package",
@@ -2588,6 +2619,16 @@
     }
   },
   "logs": [
+    {
+      "code": "NU1510",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "PackageReference Microsoft.AspNetCore.Http.Abstractions will not be pruned. This package is automatically available and does not need to be referenced explicitly. Remove the PackageReference item.",
+      "libraryId": "Microsoft.AspNetCore.Http.Abstractions",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
     {
       "code": "NU1903",
       "level": "Warning",

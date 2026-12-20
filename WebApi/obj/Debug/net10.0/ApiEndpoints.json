@@ -241,12 +241,22 @@
         "IsRequired": true
       },
       {
-        "Name": "userToUpdate",
+        "Name": "userDTORequest",
         "Type": "DTOs.UserDTORequest",
         "IsRequired": true
       }
     ],
-    "ReturnTypes": []
+    "ReturnTypes": [
+      {
+        "Type": "DTOs.UserDTOResponse",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
   },
   {
     "ContainingType": "WebApi.Controllers.UsersController",
