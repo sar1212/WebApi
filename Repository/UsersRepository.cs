@@ -1,37 +1,47 @@
-﻿using Microsoft.EntityFrameworkCore;
-using System.Text.Json;
 using Entity;
-using Zxcvbn;
-using System.Linq;
+using Microsoft.EntityFrameworkCore;
 
 namespace Repository
 {
     public class UsersRepository : IUsersRepository
     {
-        ShopContext _shopContext;
+        private readonly ShopContext _shopContext;
+
         public UsersRepository(ShopContext shopContext)
         {
             _shopContext = shopContext;
         }
 
-        public async Task<User> GetUserById(int id)
+        public async Task<User?> GetUserById(int id)
         {
-            return await _shopContext.Users.FindAsync(id);
+            return await UsersWithOrders().FirstOrDefaultAsync(user => user.Id == id);
         }
-        public async Task<User> GetUser(LoginUser loginUser)
+
+        public async Task<User?> GetUser(LoginUser loginUser)
         {
-            User user = _shopContext.Users.ToList().Find(u => u.Email == loginUser.Email && u.Password == loginUser.Password);
-            return user;
+            List<User> usersWithEmail = await UsersWithOrders()
+                .Where(user => user.Email == loginUser.Email)
+                .ToListAsync();
+
+            // Compared in memory because the database collation ignores letter case.
+            return usersWithEmail.FirstOrDefault(user => user.Password == loginUser.Password);
         }
+
+        public async Task<bool> IsEmailTaken(string email)
+        {
+            return await _shopContext.Users.AnyAsync(user => user.Email == email);
+        }
+
         public async Task<User> AddUser(User user)
         {
             await _shopContext.Users.AddAsync(user);
             await _shopContext.SaveChangesAsync();
             return user;
         }
+
         public async Task<User?> UpdateUser(int id, User userToUpdate)
         {
-            User? existingUser = await _shopContext.Users.FindAsync(id);
+            User? existingUser = await GetUserById(id);
             if (existingUser == null)
                 return null;
 
@@ -41,17 +51,12 @@ namespace Repository
             return existingUser;
         }
 
-        //public async Task<int> RemoveUser(int id)
-        //{
-        //    var user = await _shopContext.Users.FindAsync(id);
-        //    if (user != null)
-        //    {
-        //        _shopContext.Users.Remove(user);
-        //        await _shopContext.SaveChangesAsync();
-        //        return id;
-        //    }
-        //    return -1;
-        //}
-
+        private IQueryable<User> UsersWithOrders()
+        {
+            return _shopContext.Users
+                .Include(user => user.Orders)
+                .ThenInclude(order => order.OrderItems)
+                .ThenInclude(orderItem => orderItem.Product);
+        }
     }
 }

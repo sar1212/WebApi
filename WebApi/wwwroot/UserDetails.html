@@ -1,29 +1,30 @@
-﻿<!DOCTYPE html>
-<html>
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
 <head>
     <meta charset="utf-8" />
-    <title></title>
-    <script defer src="UserDetails.js"></script>
+    <title>הפרטים שלי</title>
     <link rel="stylesheet" href="UserDetails.css" />
+    <script defer src="password.js"></script>
+    <script defer src="UserDetails.js"></script>
 </head>
 <body>
-    <div id="icon"> ✅</div>
-    <div>שלום<div id="theName"></div></div>
+    <div id="icon">✅</div>
+    <div>שלום <span id="theName"></span></div>
     <div>התחברת בהצלחה, מיד נצלול פנימה.</div>
-    <button  id="clickNewUser" onclick="revealUpdating()"> לעדכון פרטים</button>
+    <button id="clickNewUser" onclick="revealUpdating()">לעדכון פרטים</button>
     <div id="updating">
-        <div>שם משתמש</div>
-        <input id="newUserName" />
-        <div class="newPassword">סיסמה</div>
-        <input id="newPassword" type="password" />
+        <label for="newUserName">שם משתמש (כתובת מייל)</label>
+        <input id="newUserName" type="email" maxlength="50" />
+        <label for="newPassword">סיסמה</label>
+        <input id="newPassword" type="password" maxlength="50" />
         <button id="passBtn" onclick="checkPass()">בדוק את חוזק הסיסמה שלך!</button>
-        <progress id="progress" max="4"></progress>
-        <div id="fisrtName">שם פרטי</div>
-        <input id="firstName" />
-        <div>שם משפחה</div>
-        <input id="lastName" />
+        <progress id="progress" max="5"></progress>
+        <label for="firstName">שם פרטי</label>
+        <input id="firstName" maxlength="50" />
+        <label for="lastName">שם משפחה</label>
+        <input id="lastName" maxlength="50" />
         <div id="er2"></div>
-        <button id="signin" onclick="updateUser()">עדכן</button>
+        <button id="signin" onclick="updateUser()">עדכון</button>
     </div>
 </body>
-        </html >
+</html>

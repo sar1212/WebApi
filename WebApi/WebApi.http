@@ -1,6 +1,71 @@
 @WebApi_HostAddress = http://localhost:5058
 
-GET {{WebApi_HostAddress}}/weatherforecast/
-Accept: application/json
+### Products: first page, no filters
+GET {{WebApi_HostAddress}}/api/Products
 
-###
+### Products: filters and paging (position = page number, skip = page size)
+GET {{WebApi_HostAddress}}/api/Products?position=1&skip=10&minPrice=50&maxPrice=90&categoryIds=1002&categoryIds=2002
+
+### Product by id
+GET {{WebApi_HostAddress}}/api/Products/2003
+
+### Categories
+GET {{WebApi_HostAddress}}/api/Categories
+
+### Category by id
+GET {{WebApi_HostAddress}}/api/Categories/1002
+
+### User by id
+GET {{WebApi_HostAddress}}/api/Users/1
+
+### Sign up
+POST {{WebApi_HostAddress}}/api/Users/signup
+Content-Type: application/json
+
+{
+  "email": "example@example.com",
+  "password": "Blue-Table-River-42",
+  "firstName": "First",
+  "lastName": "Last"
+}
+
+### Login
+POST {{WebApi_HostAddress}}/api/Users/login
+Content-Type: application/json
+
+{
+  "email": "example@example.com",
+  "password": "Blue-Table-River-42"
+}
+
+### Update user
+PUT {{WebApi_HostAddress}}/api/Users/1
+Content-Type: application/json
+
+{
+  "email": "example@example.com",
+  "password": "Blue-Table-River-42",
+  "firstName": "New",
+  "lastName": "Name"
+}
+
+### Order by id
+GET {{WebApi_HostAddress}}/api/Orders/2
+
+### Add order (the server calculates the order sum)
+POST {{WebApi_HostAddress}}/api/Orders
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "date": "2026-12-21",
+  "orderItems": [
+    { "productId": 2003, "quantity": 2 }
+  ]
+}
+
+### Password strength (0-4)
+POST {{WebApi_HostAddress}}/api/Password
+Content-Type: application/json
+
+"Blue-Table-River-42"

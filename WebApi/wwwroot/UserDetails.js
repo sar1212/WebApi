@@ -1,76 +1,56 @@
-﻿function revealUpdating() {
-    const updating = document.getElementById("updating");
-    updating.style.display = "flex";
-}
-const user = JSON.parse(localStorage.getItem("user"));
-console.log(user)
-const theName = document.querySelector("#theName")
-theName.textContent = user.firstName;
-
-const userEmail = document.querySelector("#newUserName");
-const pass = document.querySelector("#newPassword");
-const firstName = document.querySelector("#firstName");
-const lastName = document.querySelector("#lastName");
+const emailInput = document.querySelector("#newUserName");
+const passwordInput = document.querySelector("#newPassword");
+const firstNameInput = document.querySelector("#firstName");
+const lastNameInput = document.querySelector("#lastName");
 const message = document.querySelector("#er2");
 
-userEmail.value = user.email;
+const user = JSON.parse(localStorage.getItem("user"));
+if (user)
+    showUser(user);
+else
+    window.location.href = "Home.html";
 
-pass.value = user.password;
-firstName.value = user.firstName;
-lastName.value = user.lastName;
+function showUser({ email, firstName, lastName }) {
+    document.querySelector("#theName").textContent = firstName;
+    emailInput.value = email;
+    firstNameInput.value = firstName;
+    lastNameInput.value = lastName;
+}
+
+function revealUpdating() {
+    document.querySelector("#updating").style.display = "flex";
+}
 
 async function updateUser() {
-   
-
-    if (!userEmail.value || !pass.value || !lastName.value || !firstName.value) {
+    if (!emailInput.value || !passwordInput.value || !firstNameInput.value || !lastNameInput.value) {
         message.textContent = "אנא מלא את כל השדות";
         return;
     }
-    console.log(user)
-    const newUserDetailes = {
-        UserId: user.userId,
-        Email: userEmail.value,
-        Password: pass.value,
-        FirstName: firstName.value,
-        LastName: lastName.value,
-    }
+
     try {
-        const responseOurPost = await fetch(`/api/users/${JSON.parse(localStorage.getItem("user")).id}`, {
+        const response = await fetch(`/api/users/${user.id}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify(newUserDetailes)
+            body: JSON.stringify({
+                email: emailInput.value,
+                password: passwordInput.value,
+                firstName: firstNameInput.value,
+                lastName: lastNameInput.value
+            })
         });
-       
-        if (!responseOurPost.ok) {
-            if ((await responseOurPost.text()) == "Weak password")
-                message.textContent = "הסיסמה חלשה מידי!";
-            else 
-                message.textContent = "אירעה שגיאה במהלך העידכון";
-            throw Error("Error Updating")
+        if (!response.ok) {
+            message.textContent = await getSaveUserError(response, "אירעה שגיאה במהלך העדכון, אנא בדוק את הפרטים");
+            return;
         }
+
+        const updatedUser = await response.json();
+        localStorage.setItem("user", JSON.stringify(updatedUser));
+        showUser(updatedUser);
         message.textContent = "העדכון בוצע בהצלחה";
     }
-    catch (e) {
-        console.log(e.message)
+    catch {
+        message.textContent = "לא ניתן להתחבר לשרת, אנא נסה שוב";
     }
-}
-
-async function checkPass() {
-
-    const pass = document.querySelector("#newPassword").value;
-    if (pass == "") return;
-    const progress = document.querySelector("#progress");
-    const response = await fetch("/api/Password", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(pass)
-    });
-    const progVal = await response.json();
-    progress.value = Number.parseInt(progVal) + 1;
-    progress.style.display = "flex";
-
 }

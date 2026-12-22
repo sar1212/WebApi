@@ -1,13 +1,11 @@
-﻿using Entity;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Entity;
 
 namespace Services
 {
     public interface IOrdersService
     {
-        Task<Order> AddOrder(Order order);
-        Task<Order> GetOrderById(int id);
+        /// <summary>Returns null when the user or one of the products does not exist.</summary>
+        Task<Order?> AddOrder(Order order);
+        Task<Order?> GetOrderById(int id);
     }
 }

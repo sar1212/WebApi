@@ -1,25 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Text.Json.Serialization;
 
 namespace DTOs
 {
-
     public record UserDTORequest(
-        [EmailAddress] string Email,
-        [Required] string Password,
-        [Required] string FirstName, 
-        [Required] string LastName
-        );
+        [Required, EmailAddress, MaxLength(DTOLimits.MaxTextLength)] string Email,
+        [Required, MaxLength(DTOLimits.MaxTextLength)] string Password,
+        [Required, MaxLength(DTOLimits.MaxTextLength)] string FirstName,
+        [Required, MaxLength(DTOLimits.MaxTextLength)] string LastName);
 
     public record UserDTOResponse(
         int Id,
-        [EmailAddress] string Email,
-        [Required] string FirstName,
-        [Required] string LastName,
-        ICollection<OrderDTOResponse> Orders
-    );
-
+        string Email,
+        string FirstName,
+        string LastName,
+        ICollection<OrderDTOResponse> Orders);
 }
-

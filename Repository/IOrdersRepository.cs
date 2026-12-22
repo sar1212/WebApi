@@ -1,13 +1,10 @@
-﻿using Entity;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Entity;
 
 namespace Repository
 {
     public interface IOrdersRepository
     {
         Task<Order> AddOrder(Order order);
-        Task<Order> GetOrderById(int id);
+        Task<Order?> GetOrderById(int id);
     }
 }

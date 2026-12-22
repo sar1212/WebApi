@@ -1,93 +1,95 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
-using Services;
-using Entity;
 using AutoMapper;
 using DTOs;
-// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+using Entity;
+using Microsoft.AspNetCore.Mvc;
+using Services;
 
 namespace WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-
     public class UsersController : ControllerBase
     {
-        private const int MaxWeakPasswordScore = 2;
+        // The front end compares the response body to this text.
+        private const string WeakPasswordMessage = "Weak password";
+        private const string EmailTakenMessage = "Email is already taken";
 
         private readonly IUsersServices _usersService;
-        private IPasswordValidation _passwordService;
-        private readonly ILogger<UsersController> _logger;
+        private readonly IPasswordValidation _passwordValidation;
         private readonly IMapper _mapper;
-        public UsersController(IUsersServices usersService, IPasswordValidation passwordService, ILogger<UsersController> logger, IMapper mapper)
+        private readonly ILogger<UsersController> _logger;
+
+        public UsersController(
+            IUsersServices usersService,
+            IPasswordValidation passwordValidation,
+            IMapper mapper,
+            ILogger<UsersController> logger)
         {
             _usersService = usersService;
-            _passwordService = passwordService;
-            _logger = logger;
+            _passwordValidation = passwordValidation;
             _mapper = mapper;
-            _logger.LogInformation($"the application started to run at {DateTime.Now}.");
+            _logger = logger;
         }
 
-        // GET api/<UsersController>/5
-        [HttpGet("{id}")]
+        [HttpGet("{id:int}")]
         public async Task<ActionResult<UserDTOResponse>> Get(int id)
         {
-            User user=await _usersService.GetUserById(id);
-            if (user != null)
-            { 
-                UserDTOResponse userDto = _mapper.Map<UserDTOResponse>(user);
-                return Ok(userDto);
-            }
-            return NoContent();
+            User? user = await _usersService.GetUserById(id);
+            if (user == null)
+                return NotFound();
+
+            return Ok(_mapper.Map<UserDTOResponse>(user));
         }
 
-        // POST api/<UsersController>
         [HttpPost("login")]
         public async Task<ActionResult<UserDTOResponse>> PostLogin([FromBody] LogInUserDTO loginUserDTO)
         {
             LoginUser loginUser = _mapper.Map<LoginUser>(loginUserDTO);
-            User user =await _usersService.Login(loginUser);
-            if (user != null)
-            {
-                _logger.LogInformation($"Login attempted with user name: {loginUser.Email}, and password: {loginUser.Password}");
-                UserDTOResponse userDTO = _mapper.Map<UserDTOResponse>(user);
-                return Ok(userDTO);
-            }
-            return NoContent();
+            User? user = await _usersService.Login(loginUser);
+            // The assignment asks a wrong email or password to return 204.
+            if (user == null)
+                return NoContent();
+
+            _logger.LogInformation("User {UserId} logged in", user.Id);
+            return Ok(_mapper.Map<UserDTOResponse>(user));
         }
 
         [HttpPost("signup")]
-        public async Task<ActionResult<UserDTOResponse>> PostSignUp([FromBody] UserDTORequest userDTO)
+        public async Task<ActionResult<UserDTOResponse>> PostSignUp([FromBody] UserDTORequest userDTORequest)
         {
-            User user = _mapper.Map<User>(userDTO);
-            if(_passwordService.GetPasswordStrength(user.Password) <= MaxWeakPasswordScore)
-                return BadRequest("Weak password");
-            user = await _usersService.SignUp(user);
-            if (user == null)
-                return BadRequest();
-            UserDTOResponse responseUser = _mapper.Map<UserDTOResponse>(user);
-            return CreatedAtAction(nameof(Get), new { id = responseUser.Id }, responseUser);
+            if (IsWeakPassword(userDTORequest.Password))
+                return BadRequest(WeakPasswordMessage);
+
+            if (await _usersService.IsEmailTaken(userDTORequest.Email))
+                return Conflict(EmailTakenMessage);
+
+            User createdUser = await _usersService.SignUp(_mapper.Map<User>(userDTORequest));
+
+            _logger.LogInformation("Added user {UserId}", createdUser.Id);
+            UserDTOResponse userDTOResponse = _mapper.Map<UserDTOResponse>(createdUser);
+            return CreatedAtAction(nameof(Get), new { id = userDTOResponse.Id }, userDTOResponse);
         }
-
-
-
 
         [HttpPut("{id:int}")]
         public async Task<ActionResult<UserDTOResponse>> Put(int id, [FromBody] UserDTORequest userDTORequest)
         {
-            if (_passwordService.GetPasswordStrength(userDTORequest.Password) <= MaxWeakPasswordScore)
-                return BadRequest("Weak password");
+            if (IsWeakPassword(userDTORequest.Password))
+                return BadRequest(WeakPasswordMessage);
 
-            User user = _mapper.Map<User>(userDTORequest);
-            User? updatedUser = await _usersService.UpdateUser(id, user);
+            if (await _usersService.IsNewEmailTaken(id, userDTORequest.Email))
+                return Conflict(EmailTakenMessage);
+
+            User? updatedUser = await _usersService.UpdateUser(id, _mapper.Map<User>(userDTORequest));
             if (updatedUser == null)
                 return NotFound();
 
             _logger.LogInformation("Updated user {UserId}", id);
-            UserDTOResponse userDTOResponse = _mapper.Map<UserDTOResponse>(updatedUser);
-            return Ok(userDTOResponse);
+            return Ok(_mapper.Map<UserDTOResponse>(updatedUser));
         }
 
-
+        private bool IsWeakPassword(string password)
+        {
+            return !_passwordValidation.IsStrongEnough(password);
+        }
     }
 }

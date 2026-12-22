@@ -1,32 +1,33 @@
-﻿<!DOCTYPE html>
-<html>
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
 <head>
     <meta charset="utf-8" />
+    <title>כניסה לחנות</title>
     <link rel="stylesheet" href="Home.css" />
-    <script src="home.js"></script>
-    <title></title>
+    <script defer src="password.js"></script>
+    <script defer src="home.js"></script>
 </head>
 <body>
     <div class="login">
-    <div class="userName">שם משתמש</div>
-    <input id="userName" type="email"/>
-    <div class="password">סיסמה</div>
-    <input id="password" type="password" />
-    <button id="login" onclick="login()">התחברות</button>
-        <div id="er" ></div>
-    <button id="clickNewUser" onclick="revealSighning()">משתמש חדש</button>
+        <label for="userName">שם משתמש (כתובת מייל)</label>
+        <input id="userName" type="email" maxlength="50" />
+        <label for="password">סיסמה</label>
+        <input id="password" type="password" maxlength="50" />
+        <button id="login" onclick="login()">התחברות</button>
+        <div id="er"></div>
+        <button id="clickNewUser" onclick="revealSignUp()">משתמש חדש</button>
     </div>
     <div id="newUser">
-        <div class="newUserName">שם משתמש</div>
-        <input id="newUserName" type="email"/>
-        <div class="newPassword">סיסמה</div>
-        <input id="newPassword" type="password" />
+        <label for="newUserName">שם משתמש (כתובת מייל)</label>
+        <input id="newUserName" type="email" maxlength="50" />
+        <label for="newPassword">סיסמה</label>
+        <input id="newPassword" type="password" maxlength="50" />
         <button id="passBtn" onclick="checkPass()">בדוק את חוזק הסיסמה שלך!</button>
-        <progress id="progress" max="4"></progress>
-        <div id="fisrtName">שם פרטי</div>
-        <input id="firstName" />
-        <div >שם משפחה</div>
-        <input id="lastName" />
+        <progress id="progress" max="5"></progress>
+        <label for="firstName">שם פרטי</label>
+        <input id="firstName" maxlength="50" />
+        <label for="lastName">שם משפחה</label>
+        <input id="lastName" maxlength="50" />
         <div id="er2"></div>
         <button id="signin" onclick="signUp()">רישום</button>
     </div>

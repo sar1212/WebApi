@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "shop-db": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": [
+        "dab",
+        "start",
+        "--mcp-stdio", "role:anonymous",
+        "--config", ".claude/mcps/dab/dab-config.json",
+        "--LogLevel", "error"
+      ],
+      "env": {
+        "DAB_CONNECTION_STRING": "Data Source=(localdb)\\MSSQLLocalDB;Initial Catalog=Shop;Integrated Security=True;Trust Server Certificate=True"
+      }
+    }
+  }
+}

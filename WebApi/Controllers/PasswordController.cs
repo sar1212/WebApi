@@ -1,4 +1,3 @@
-﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Services;
 
@@ -8,18 +7,17 @@ namespace WebApi.Controllers
     [ApiController]
     public class PasswordController : ControllerBase
     {
-        private readonly IPasswordValidation _passwordValidity;
+        private readonly IPasswordValidation _passwordValidation;
 
-        public PasswordController(IPasswordValidation passwordValidity)
+        public PasswordController(IPasswordValidation passwordValidation)
         {
-            _passwordValidity = passwordValidity;
+            _passwordValidation = passwordValidation;
         }
 
-        // POST api/<PasswordController>
         [HttpPost]
         public ActionResult<int> Post([FromBody] string password)
         {
-            return Ok(_passwordValidity.GetPasswordStrength(password));
+            return Ok(_passwordValidation.GetPasswordStrength(password));
         }
     }
 }

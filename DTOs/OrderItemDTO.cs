@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+using System.ComponentModel.DataAnnotations;
 
 namespace DTOs
 {
-    public record OrderItemDTO(
-         int Id, int ProductId, string ProductName,
-         //double Price, string ImageName, string Description,
-         int Quantity
-         );
+    public record OrderItemDTOResponse(int Id, int ProductId, string ProductName, int Quantity);
 
+    public record OrderItemDTORequest(int ProductId, [Range(1, int.MaxValue)] int Quantity);
 }

@@ -1,51 +1,40 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Services;
-using Entity;
 using AutoMapper;
 using DTOs;
+using Entity;
+using Microsoft.AspNetCore.Mvc;
+using Services;
+
 namespace WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
     public class ProductsController : ControllerBase
     {
-        private readonly ILogger<UsersController> _logger;
         private readonly IProductsService _productsService;
         private readonly IMapper _mapper;
-        public ProductsController(ILogger<UsersController> logger, IProductsService productsService, IMapper mapper)
+
+        public ProductsController(IProductsService productsService, IMapper mapper)
         {
-            _logger = logger;
             _productsService = productsService;
             _mapper = mapper;
         }
 
-
-        // GET: api/<ProductController>
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<ProductDTOResponse>>> Get([FromQuery]int position, [FromQuery] int skip, [FromQuery] int minPrice, [FromQuery] int maxPrice, [FromQuery] string? desc, [FromQuery] int?[] categoryIds)
+        public async Task<ActionResult<ProductsPageDTO>> Get([FromQuery] ProductFilterDTO filterDTO)
         {
-
-            IEnumerable<Product> products = await _productsService.getProducts(position, skip, minPrice, maxPrice, desc, categoryIds);
-            if (products == null)
-                return NoContent();
-            IEnumerable<ProductDTOResponse> productDTO = _mapper.Map<IEnumerable<ProductDTOResponse>>(products);
-            return Ok(productDTO);
+            ProductFilter filter = _mapper.Map<ProductFilter>(filterDTO);
+            ProductsPage page = await _productsService.GetProducts(filter);
+            return Ok(_mapper.Map<ProductsPageDTO>(page));
         }
 
-
-
-
-        // GET api/<ProductController>/5
-        [HttpGet("{id}")]
-        public async Task<ActionResult<Product>> Get([FromQuery] int id)
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<ProductDTOResponse>> Get(int id)
         {
-            Product product = await _productsService.getProductById(id);
+            Product? product = await _productsService.GetProductById(id);
             if (product == null)
-                return NoContent();
-            ProductDTOResponse productDTO = _mapper.Map<ProductDTOResponse>(product);
-            return Ok(product);
-        }
+                return NotFound();
 
+            return Ok(_mapper.Map<ProductDTOResponse>(product));
+        }
     }
 }

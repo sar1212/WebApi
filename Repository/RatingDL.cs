@@ -1,42 +1,46 @@
-﻿using Entity;
-using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore.Internal;
-using System;
-using System.Collections.Generic;
 using System.Data;
+using Entity;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 
 namespace Repository
 {
     public class RatingDL : IRatingDL
     {
+        private const string ConnectionStringName = "Shop";
+        private const int UnlimitedLength = -1;
+        private const string InsertRatingQuery =
+            "INSERT INTO RATING(HOST, METHOD, PATH, REFERER, USER_AGENT, RECORD_DATE) " +
+            "VALUES (@Host, @Method, @Path, @Referer, @User_Agent, @Record_Date)";
+
         private readonly string _connectionString;
 
         public RatingDL(IConfiguration configuration)
         {
-            _connectionString = configuration.GetConnectionString("Shop")!;
+            _connectionString = configuration.GetConnectionString(ConnectionStringName)
+                ?? throw new InvalidOperationException($"Connection string '{ConnectionStringName}' is missing.");
         }
 
         public async Task<int> SaveRating(Rating rating)
         {
-            string query = "INSERT INTO RATING(HOST, METHOD, PATH, REFERER, USER_AGENT, RECORD_DATE) " +
-         "VALUES (@Host, @Method, @Path, @Referer, @User_Agent, @Record_Date)";
+            using SqlConnection connection = new SqlConnection(_connectionString);
+            using SqlCommand command = new SqlCommand(InsertRatingQuery, connection);
 
-            using (SqlConnection cn = new SqlConnection(_connectionString))
-            using (SqlCommand cmd = new SqlCommand(query, cn))
-            {
-                cmd.Parameters.Add("@Host", SqlDbType.NVarChar, 50).Value = (object?)rating.Host ?? DBNull.Value;
-                cmd.Parameters.Add("@Method", SqlDbType.NVarChar, 10).Value = (object?)rating.Method ?? DBNull.Value;
-                cmd.Parameters.Add("@Path", SqlDbType.NVarChar, 50).Value = (object?)rating.Path ?? DBNull.Value;
-                cmd.Parameters.Add("@Referer", SqlDbType.NVarChar, 100).Value = (object?)rating.Referer ?? DBNull.Value;
-                cmd.Parameters.Add("@User_Agent", SqlDbType.NVarChar, -1).Value = (object?)rating.UserAgent ?? DBNull.Value;
-                cmd.Parameters.Add("@Record_Date", SqlDbType.DateTime).Value = rating.RecordDate;
+            // The sizes match the columns, so longer values are cut instead of failing the insert.
+            command.Parameters.Add("@Host", SqlDbType.NVarChar, 50).Value = ToDbValue(rating.Host);
+            command.Parameters.Add("@Method", SqlDbType.NVarChar, 10).Value = ToDbValue(rating.Method);
+            command.Parameters.Add("@Path", SqlDbType.NVarChar, 50).Value = ToDbValue(rating.Path);
+            command.Parameters.Add("@Referer", SqlDbType.NVarChar, 100).Value = ToDbValue(rating.Referer);
+            command.Parameters.Add("@User_Agent", SqlDbType.NVarChar, UnlimitedLength).Value = ToDbValue(rating.UserAgent);
+            command.Parameters.Add("@Record_Date", SqlDbType.DateTime).Value = ToDbValue(rating.RecordDate);
 
-                await cn.OpenAsync();
-                int rowsAffected = await cmd.ExecuteNonQueryAsync();
+            await connection.OpenAsync();
+            return await command.ExecuteNonQueryAsync();
+        }
 
-                return rowsAffected;
-            }
-        }   
+        private static object ToDbValue(object? value)
+        {
+            return value ?? DBNull.Value;
+        }
     }
 }

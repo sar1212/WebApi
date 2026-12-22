@@ -1,14 +1,10 @@
-﻿using Entity;
-using Repository;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Entity;
 
 namespace Services
 {
     public interface IProductsService
     {
-      Task<List<Product>> getProducts(int position, int skip, int minPrice, int maxPrice, string? desc, int?[] categoryIds);
-        Task<Product?> getProductById(int id);
+        Task<ProductsPage> GetProducts(ProductFilter filter);
+        Task<Product?> GetProductById(int id);
     }
 }

@@ -1,28 +1,25 @@
-﻿
 using Entity;
 using Microsoft.EntityFrameworkCore;
-using Repository;
-using System;
-using System.Collections.Generic;
-using System.Text;
+
 namespace Repository
 {
     public class CategoryRepository : ICategoryRepository
     {
-        ShopContext _shopContext;
+        private readonly ShopContext _shopContext;
+
         public CategoryRepository(ShopContext shopContext)
         {
             _shopContext = shopContext;
         }
-        public async Task<IEnumerable<Category>> GetCategories()
+
+        public async Task<List<Category>> GetCategories()
         {
-            IEnumerable<Category> categories = await _shopContext.Categories.ToListAsync();
-            return categories;
+            return await _shopContext.Categories.ToListAsync();
         }
-        public async Task<Category> GetCategoryById(int id)
+
+        public async Task<Category?> GetCategoryById(int id)
         {
-            Category category = await _shopContext.Categories.FindAsync(id);
-            return category;
+            return await _shopContext.Categories.FirstOrDefaultAsync(category => category.Id == id);
         }
     }
 }

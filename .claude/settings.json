@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__shop-db__describe_entities",
+      "mcp__shop-db__read_records",
+      "mcp__shop-db__aggregate_records"
+    ],
+    "ask": [
+      "Edit(/.mcp.json)",
+      "Edit(/.claude/mcps/dab/dab-config.json)"
+    ],
+    "deny": [
+      "mcp__shop-db__create_record",
+      "mcp__shop-db__update_record",
+      "mcp__shop-db__delete_record",
+      "mcp__shop-db__execute_entity",
+      "Bash(sqlcmd)",
+      "Bash(sqlcmd *)",
+      "Bash(osql *)",
+      "Bash(bcp *)",
+      "Bash(*Invoke-Sqlcmd*)",
+      "PowerShell(sqlcmd)",
+      "PowerShell(sqlcmd *)",
+      "PowerShell(osql *)",
+      "PowerShell(bcp *)",
+      "PowerShell(Invoke-Sqlcmd *)"
+    ]
+  }
+}

@@ -1,14 +1,11 @@
-﻿using Entity;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Entity;
 
 namespace Repository
 {
     public interface IProductsRepository
     {
-        Task<List<Product>> getProducts(int position, int skip, int minPrice, int maxPrice, string? desc, int?[] categoryIds);
-        Task<Product?> GetProduct(int id);
-
+        Task<ProductsPage> GetProducts(ProductFilter filter);
+        Task<List<Product>> GetProductsByIds(IEnumerable<int> ids);
+        Task<Product?> GetProductById(int id);
     }
 }

@@ -1,14 +1,8 @@
-﻿using Entity;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Components.RenderTree;
-using Microsoft.AspNetCore.Http;
+using Entity;
 using Services;
-using System.Threading.Tasks;
 
 namespace WebApi
 {
-    // You may need to install the Microsoft.AspNetCore.Http.Abstractions package into your project
     public class RatingMiddleware
     {
         private readonly RequestDelegate _next;
@@ -18,25 +12,40 @@ namespace WebApi
             _next = next;
         }
 
-        public async Task Invoke(HttpContext httpContext, IRatingBL iratingbl)
+        public async Task Invoke(HttpContext httpContext, IRatingBL ratingBL, ILogger<RatingMiddleware> logger)
         {
-            IRatingBL ratingBL = iratingbl;
-          
-            Rating rating = new Rating
-            {
-                Host = httpContext.Request.Host.ToString(),
-                Method=httpContext.Request.Method,
-                Path= httpContext.Request.Path,
-                Referer= httpContext.Request.Headers.Referer,
-                UserAgent =httpContext.Request.Headers.UserAgent,
-                RecordDate=DateTime.Now
-            };
-            await ratingBL.SaveRating(rating);
+            await TrySaveRating(httpContext.Request, ratingBL, logger);
             await _next(httpContext);
+        }
+
+        // Recording a request must never fail the request itself.
+        // Logged as a warning and not an error, so that a database outage doesn't send an email for every request.
+        private static async Task TrySaveRating(HttpRequest request, IRatingBL ratingBL, ILogger<RatingMiddleware> logger)
+        {
+            try
+            {
+                await ratingBL.SaveRating(CreateRating(request));
+            }
+            catch (Exception e)
+            {
+                logger.LogWarning(e, "Could not save the rating of {Method} {Path}", request.Method, request.Path);
+            }
+        }
+
+        private static Rating CreateRating(HttpRequest request)
+        {
+            return new Rating
+            {
+                Host = request.Host.ToString(),
+                Method = request.Method,
+                Path = request.Path,
+                Referer = request.Headers.Referer,
+                UserAgent = request.Headers.UserAgent,
+                RecordDate = DateTime.Now
+            };
         }
     }
 
-    // Extension method used to add the middleware to the HTTP request pipeline.
     public static class RatingMiddlewareExtensions
     {
         public static IApplicationBuilder UseRatingMiddleware(this IApplicationBuilder builder)

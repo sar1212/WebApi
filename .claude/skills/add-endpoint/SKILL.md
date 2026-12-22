@@ -45,7 +45,7 @@ Every endpoint must follow REST principles. Decide the route, method and status 
 Open the existing files for the feature: `Repository/IXRepository.cs`, `Repository/XRepository.cs`, `Services/IXService.cs`, `Services/XService.cs`, `WebApi/Controllers/XController.cs`, the DTO in `DTOs/`, and `WebApi/AutoMapping.cs`. Reuse a method that already exists instead of adding a duplicate.
 
 - Check the `DbSet` and entity names in `Repository/ShopContext.cs`: `Products` (`Product`), `Categories` (`Category`), `Orders` (`Order`), `OrderItems` (`OrderItem`), `Users` (`User`).
-- Check the namespace of the file you open: most of the Repository project uses `namespace Repository`, but `CategoryRepository` / `ICategoryRepository` use `namespace Repositories`. New files use `namespace Repository`.
+- Every file in the Repository project uses `namespace Repository`.
 - Check the front end: `WebApi/wwwroot/*.js` calls `/api/users/login`, `/api/users/signup`, `PUT /api/users/{id}` and `/api/Password`. If you change one of these routes, its status codes or its response shape, tell the user which page it breaks.
 - The project is database-first. If the endpoint needs a new table or column, stop and ask the user: the table is created in SQL Server, and `Entity/*.cs` + `ShopContext.cs` are regenerated with EF Core Power Tools (`Repository/efpt.config.json`). Regenerating overwrites hand-added data annotations (e.g. `[EmailAddress]` in `Entity/User.cs`) — check `git diff` afterwards.
 
@@ -164,18 +164,10 @@ builder.Services.AddTransient<IXService, XService>();
 3. Add a request for each new action to `WebApi/WebApi.http`, using the existing `@WebApi_HostAddress` variable.
 4. Start the API in the background (`dotnet run --project WebApi --launch-profile http`, listening on http://localhost:5058) and call the new endpoint with `curl`. Check both the success case and the "not found"/invalid case return the status from the table.
 5. The database is the real LocalDB `Shop`. Before calling a POST/PUT/DELETE, ask the user, and tell them which rows it will change.
-6. Stop the API (`taskkill //IM WebApi.exe //F`). Don't commit, and never stage `bin/`, `obj/` or `.vs/`.
+6. Stop the API (`taskkill //IM WebApi.exe //F`), then use the `add-tests` skill to test the new code in every layer. Don't commit, and never stage `bin/`, `obj/` or `.vs/`.
 
 Finish by listing every file you changed, layer by layer, so the user can see the call goes through all of them.
 
 ## Existing code
 
-Some current endpoints break these rules. Fix them only when the user asks, or when you are changing that endpoint anyway; mention them otherwise:
-
-- Every GET by id returns `NoContent()` instead of `NotFound()` when nothing is found (`Users`, `Products`, `Category`, `Orders`).
-- `GET /api/Products/{id}` reads the id with `[FromQuery]` (always 0), returns the entity instead of the DTO, and its signature is `ActionResult<Product>`.
-- `CategoryController` is singular, inherits `Controller`, and `Get` returns the entity.
-- `POST /api/Orders` returns plain `Task` — no `201` and no body.
-- `PUT /api/Users/{id}` doesn't `await` the update, returns `IActionResult`, and always answers `Ok`.
-- `ProductsController` injects `ILogger<UsersController>`.
-- `/api/users/login` and `/api/users/signup` are action routes; the front end depends on them, so don't rename them without the user's approval.
+`/api/users/login` and `/api/users/signup` are action routes, which breaks the REST rules above. The front end depends on them, so don't rename them without the user's approval.

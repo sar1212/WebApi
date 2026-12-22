@@ -1,25 +1,25 @@
-﻿using Entity;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Entity;
 using Repository;
 
 namespace Services
 {
-    public class ProductsService: IProductsService
+    public class ProductsService : IProductsService
     {
-        IProductsRepository _productsRepository;
+        private readonly IProductsRepository _productsRepository;
+
         public ProductsService(IProductsRepository productsRepository)
         {
             _productsRepository = productsRepository;
         }
-        public async Task<List<Product>> getProducts(int position, int skip, int minPrice, int maxPrice, string? desc, int?[] categoryIds)
+
+        public async Task<ProductsPage> GetProducts(ProductFilter filter)
         {
-            return await _productsRepository.getProducts(position, skip, minPrice, maxPrice, desc, categoryIds);
+            return await _productsRepository.GetProducts(filter);
         }
-        public async Task<Product?> getProductById(int id)
+
+        public async Task<Product?> GetProductById(int id)
         {
-            return await _productsRepository.GetProduct(id);
+            return await _productsRepository.GetProductById(id);
         }
     }
 }
